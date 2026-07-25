@@ -133,15 +133,37 @@ node smoke_keyboard.js
 
 The tests cover data integrity, filtering and sorting, every app view, the privacy toggle, Spotify controls, and keyboard navigation.
 
-## Nightly refresh
+## Scheduled refreshes
 
-The repository does not install cron automatically. On a host where you run The Stacks, schedule:
+The repository includes portable, versioned templates in `scripts/`:
 
-```cron
-0 3 * * * cd /path/to/the-stacks && ./refresh.sh --serve >> /var/log/the-stacks-refresh.log 2>&1
+- `scripts/nightly_stacks_refresh.sh` refreshes data and runs the test suite. It intentionally does **not** use `--serve`, so a scheduler can exit cleanly after the work is done.
+- `scripts/check_stacks_cron.sh` reports data freshness, server health, and—when Hermes is installed—recent cron history. It accepts optional `STACKS_SPOTIFY_JOB_ID` and `STACKS_REFRESH_JOB_ID` environment variables rather than hard-coding a host's private scheduler IDs.
+
+Make the templates executable and schedule the refresh with your preferred scheduler:
+
+```bash
+chmod +x scripts/*.sh
+
+# Traditional cron: refresh data at 03:00 every day.
+0 3 * * * cd /path/to/the-stacks && ./scripts/nightly_stacks_refresh.sh >> /var/log/the-stacks-refresh.log 2>&1
 ```
 
-If Spotify returns a long rate limit, `spotify.py` exits after saving its cache. The next successful refresh resumes it. For unattended use, you may prefer a wrapper script that records the error but continues to rebuild and serve the Discogs-only data.
+For a Hermes no-agent cron job, copy the template into Hermes's script directory, then create the job:
+
+```bash
+HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}"
+mkdir -p "$HERMES_HOME/scripts"
+cp scripts/nightly_stacks_refresh.sh "$HERMES_HOME/scripts/nightly_stacks_refresh.sh"
+hermes cron create '0 3 * * *' \
+  --name 'Nightly The Stacks refresh' \
+  --script nightly_stacks_refresh.sh \
+  --no-agent \
+  --deliver local \
+  --workdir /path/to/the-stacks
+```
+
+Run the app server separately (for example, `./refresh.sh --serve` during host setup or a system service). This keeps serving and scheduled data refreshes independently restartable. If Spotify reaches a long rate limit, its resolver preserves the local cache and a later refresh resumes it.
 
 ## Project layout
 
@@ -153,6 +175,7 @@ price.py             Release-level pricing and community stats
 spotify.py           Optional Spotify album resolver
 build_data.py        Normalization and static data builder
 refresh.sh           Full refresh and optional local server restart
+scripts/             Versioned scheduler and status-check templates
 smoke*.js            Browser-style smoke tests
 test_*.py            Python unit and data-contract tests
 .stacks.env.example  Discogs username and server-bind template
