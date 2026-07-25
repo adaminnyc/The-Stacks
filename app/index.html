@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Stacks — Record Collection</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>THE STACKS</h1>
+    <span class="sub" id="subtitle">loading…</span>
+  </div>
+  <nav id="tabs">
+    <button class="tab active" data-view="browse">Browse</button>
+    <button class="tab" data-view="insights">Insights</button>
+    <button class="tab" data-view="artists">Artists</button>
+    <button class="tab" data-view="labels">Labels</button>
+    <button class="tab" data-view="value">Value</button>
+    <button class="tab" data-view="timeline">Timeline</button>
+  </nav>
+</header>
+
+<div id="controls">
+  <input id="q" type="search" placeholder="Search artist, album, label, catalog #, track…" autocomplete="off">
+  <select id="f-genre"><option value="">All genres</option></select>
+  <select id="f-style"><option value="">All styles</option></select>
+  <select id="f-label"><option value="">All labels</option></select>
+  <select id="f-trait"><option value="">Any pressing</option></select>
+  <select id="f-decade"><option value="">All eras</option></select>
+  <select id="sort">
+    <option value="artist">Sort: Artist</option>
+    <option value="added">Sort: Recently added</option>
+    <option value="year">Sort: Year (recorded)</option>
+    <option value="year-desc">Sort: Year ↓</option>
+    <option value="title">Sort: Title</option>
+    <option value="price">Sort: Market value ↓</option>
+    <option value="want">Sort: Most wanted ↓</option>
+    <option value="rating">Sort: Community rating ↓</option>
+  </select>
+  <button id="reset" class="ghost">Reset</button>
+  <span id="count"></span>
+</div>
+
+<main>
+  <section id="view-browse" class="view active"><div id="grid" class="grid"></div><div id="more"></div></section>
+  <section id="view-insights" class="view"></section>
+  <section id="view-artists" class="view"></section>
+  <section id="view-labels" class="view"></section>
+  <section id="view-value" class="view"></section>
+  <section id="view-timeline" class="view"></section>
+</main>
+
+<div id="modal" class="hidden"><div class="modal-inner" id="modal-body"></div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

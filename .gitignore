@@ -1,0 +1,19 @@
+# Private configuration and credentials
+.stacks.env
+.spotify.env
+
+# Discogs collection data and API caches (personal / generated)
+raw_collection.json
+masters.json
+releases.json
+spotify.json
+app/data.js
+
+# Local runtime and test artifacts
+__pycache__/
+*.py[cod]
+*.tmp
+.stash/
+
+# Local operations notes
+THE_STACKS.md
