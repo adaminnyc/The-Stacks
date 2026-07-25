@@ -4,6 +4,20 @@ A dependency-light, self-hosted browser for a Discogs record collection. It buil
 
 The repository contains source code only: your collection export, prices, Spotify matches, credentials, and generated `app/data.js` remain local and are ignored by Git.
 
+## Screenshots
+
+### Browse the collection
+
+![The Stacks Browse view showing a filterable grid of record sleeves, artist names, release years, pressing years, and labels.](docs/images/browse-grid.png)
+
+### Explore collection insights
+
+![The Stacks Insights view with collection summary cards and genre, style, and pressing-characteristic bar charts.](docs/images/insights.png)
+
+### Inspect a record
+
+![The Stacks record-detail modal for Funkadelic's Free Your Mind And Your Ass Will Follow, with pressing metadata, market information, tracklist, and Spotify and Discogs links.](docs/images/record-detail.png)
+
 ## Features
 
 - Browse a cover grid with full-text search, filters, and sorting.
