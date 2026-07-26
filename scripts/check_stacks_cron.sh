@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Report The Stacks freshness and optional Hermes cron-job status.
-# Set STACKS_SPOTIFY_JOB_ID and STACKS_REFRESH_JOB_ID when using Hermes.
+# Report The Stacks freshness and the scheduled nightly-refresh status.
+# Set STACKS_REFRESH_JOB_ID when using Hermes.
 set -euo pipefail
 
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -11,8 +11,8 @@ echo
 
 if command -v hermes >/dev/null 2>&1; then
     cron_listing=$(hermes cron list)
-    for job_id in "${STACKS_SPOTIFY_JOB_ID:-}" "${STACKS_REFRESH_JOB_ID:-}"; do
-        [[ -n "$job_id" ]] || continue
+    if [[ -n "${STACKS_REFRESH_JOB_ID:-}" ]]; then
+        job_id="$STACKS_REFRESH_JOB_ID"
         echo "--- Hermes job $job_id ---"
         # Print only the first live job block, not IDs embedded in old errors.
         printf '%s\n' "$cron_listing" | awk -v job_id="$job_id" '
@@ -24,7 +24,7 @@ if command -v hermes >/dev/null 2>&1; then
         echo "  Recent execution attempts:"
         hermes cron runs "$job_id" --limit 2 || true
         echo
-    done
+    fi
 else
     echo "Hermes CLI unavailable; skipping cron job history."
     echo
@@ -56,9 +56,6 @@ else:
 PY
 fi
 
-if [[ -f spotify.json ]]; then
-    python3 -c "import json; d=json.load(open('spotify.json')); print(f'spotify.json: {len(d)} entries, {sum(1 for v in d.values() if v.get(\"url\"))} matched')"
-fi
 
 echo
 echo "=== Server Health ==="
