@@ -13,7 +13,7 @@ echo "=== Nightly refresh started at $(date -Is) ==="
 ./refresh.sh
 
 echo "=== Running test suite ==="
-python3 -m unittest -v test_spotify.py test_data_spotify.py
+python3 -m unittest -v test_discogs_auth.py test_check_stacks_cron.py test_spotify.py test_data_spotify.py
 node smoke.js
 node smoke_toggle.js
 node smoke_spotify.js

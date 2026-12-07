@@ -13,6 +13,7 @@ app/data.js
 __pycache__/
 *.py[cod]
 *.tmp
+*.log
 .stash/
 
 # Local operations notes

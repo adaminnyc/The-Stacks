@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Enrich collection with Discogs master data: original year, tracklist, market price.
-Resumable — writes incrementally to masters.json. Respects 25 req/min limit."""
+Resumable — writes incrementally to masters.json. Authenticated: 60 req/min cap."""
 import json, os, time, urllib.request, urllib.error, sys
 
-UA = "TheStacks/1.0"
+import discogs_auth
+
 BASE = os.path.dirname(os.path.abspath(__file__))
+# Fail fast before any network call if the token is missing.
+HEADERS = discogs_auth.headers()
 OUT = os.path.join(BASE, "masters.json")
 
 rel = json.load(open(os.path.join(BASE, "raw_collection.json")))
@@ -15,7 +18,7 @@ cache = json.load(open(OUT)) if os.path.exists(OUT) else {}
 todo = [m for m in want if str(m) not in cache]
 print(f"{len(cache)} cached, {len(todo)} to fetch", file=sys.stderr, flush=True)
 
-INTERVAL = 60.0 / 22  # stay under 25/min
+INTERVAL = discogs_auth.INTERVAL
 
 
 def save():
@@ -28,7 +31,7 @@ for i, mid in enumerate(todo, 1):
     url = f"https://api.discogs.com/masters/{mid}"
     for attempt in range(6):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=45) as r:
                 d = json.loads(r.read().decode())
             cache[str(mid)] = {

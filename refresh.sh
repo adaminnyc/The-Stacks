@@ -12,14 +12,15 @@ if [[ -f .stacks.env ]]; then
   set +a
 fi
 : "${DISCOGS_USERNAME:?Create .stacks.env from .stacks.env.example and set DISCOGS_USERNAME.}"
+: "${DISCOGS_TOKEN:?Create .stacks.env from .stacks.env.example and set DISCOGS_TOKEN. Discogs rejects unauthenticated API requests with HTTP 401.}"
 
 echo "==> fetching collection…"
 python3 fetch.py
 
-echo "==> enriching new masters (resumable, ~22 req/min)…"
+echo "==> enriching new masters (resumable, authenticated 50 req/min)…"
 python3 enrich.py
 
-echo "==> pricing releases (resumable, ~22 req/min)…"
+echo "==> pricing releases (resumable, authenticated 50 req/min)…"
 python3 price.py
 
 if [[ -f .spotify.env ]]; then

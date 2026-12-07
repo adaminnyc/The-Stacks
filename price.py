@@ -7,12 +7,15 @@ Tone Poet, MoFi, 45 RPM) that systematically understates value — e.g.
 Soundgarden 'Louder Than Love' master=$2.76 vs the owned 2016 180g release=$24.
 
 Also captures community have/want, which master data doesn't give per-pressing.
-Resumable; respects the 25 req/min limit.
+Resumable; authenticated requests get 60 req/min.
 """
 import json, os, time, urllib.request, urllib.error, sys
 
-UA = "TheStacks/1.0"
+import discogs_auth
+
 BASE = os.path.dirname(os.path.abspath(__file__))
+# Fail fast before any network call if the token is missing.
+HEADERS = discogs_auth.headers()
 OUT = os.path.join(BASE, "releases.json")
 
 rel = json.load(open(os.path.join(BASE, "raw_collection.json")))
@@ -20,10 +23,11 @@ want = sorted({r["basic_information"]["id"] for r in rel})
 
 cache = json.load(open(OUT)) if os.path.exists(OUT) else {}
 todo = [i for i in want if str(i) not in cache]
-print(f"{len(cache)} cached, {len(todo)} to fetch (~{len(todo)/22:.0f} min)",
+print(f"{len(cache)} cached, {len(todo)} to fetch "
+      f"(~{len(todo)/discogs_auth.RATE_PER_MIN:.0f} min)",
       file=sys.stderr, flush=True)
 
-INTERVAL = 60.0 / 22
+INTERVAL = discogs_auth.INTERVAL
 
 
 def save():
@@ -36,7 +40,7 @@ for i, rid in enumerate(todo, 1):
     url = f"https://api.discogs.com/releases/{rid}"
     for attempt in range(6):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=45) as r:
                 d = json.loads(r.read().decode())
             com = d.get("community") or {}

@@ -3,18 +3,21 @@
 import json, os, time, urllib.request, sys
 from pathlib import Path
 
+import discogs_auth
+
 BASE = Path(__file__).resolve().parent
 USER = os.environ.get("DISCOGS_USERNAME", "").strip()
 if not USER:
     raise SystemExit("Set DISCOGS_USERNAME in .stacks.env or the environment.")
-UA = "TheStacks/1.0"
+# Fail fast before any network call if the token is missing.
+HEADERS = discogs_auth.headers()
 OUT = BASE / "raw_collection.json"
 
 
 def get(url, tries=5):
     for attempt in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            req = urllib.request.Request(url, headers=HEADERS)
             with urllib.request.urlopen(req, timeout=45) as r:
                 return json.loads(r.read().decode())
         except Exception as e:
